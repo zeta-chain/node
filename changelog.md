@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Features
+
+* [4612](https://github.com/zeta-chain/node/pull/4612) - add an emergency TSS native-fund drain tool to move all native funds (EVM + BTC) to a safe wallet during crosschain shutdown.
+* [4624](https://github.com/zeta-chain/node/pull/4624) - add `--evm-max-amount` and `--btc-max-sats` rehearsal caps to `zetatool drain-payload` so the drain can be tested with a small value before the full sweep.
+* [4630](https://github.com/zeta-chain/node/pull/4630) - fix `zetatool drain-payload` rejecting BTC UTXOs that are only economical as a group, which made a capped rehearsal sweep no BTC.
+
 ### Refactor
 
 * [4527](https://github.com/zeta-chain/node/pull/4527) - refactor zetatools and zetaclient to extract common vote creation logic.
@@ -10,6 +16,7 @@
 
 ### Fixes
 
+* [4618](https://github.com/zeta-chain/node/pull/4618) - keep zetaclient signing when zetacore resets the keygen record on an observer set change, instead of shutting every signer down and refusing to restart. Note for operators: while a finalized TSS exists, a keygen scheduled via `MsgUpdateKeygen` will no longer run — rotating requires removing the current TSS first.
 * [4532](https://github.com/zeta-chain/node/pull/4532) - remove unnessary tests from the CI and fix e2e-performance-test-1k.
 * [4538](https://github.com/zeta-chain/node/pull/4538) - fix missed inbound caused by early closure of error monitor channel
 * [4534](https://github.com/zeta-chain/node/pull/4534) - fix Sui nightly e2e deposit test failure by reducing gas budget to 500000000
@@ -21,10 +28,17 @@
 * [4569](https://github.com/zeta-chain/node/pull/4569) - tighten MtA proof bounds in tss-lib to fix Alpha-Rays / TSSHOCK vulnerability
 * [4597](https://github.com/zeta-chain/node/pull/4597) - respect `DisableTssBlockScan` in Bitcoin observer to align inbound observation behavior with EVM observer
 * [4647](https://github.com/zeta-chain/node/pull/4647) - `zetatool snapshot` refuses an export with incomplete staking or distribution records
+* [4645](https://github.com/zeta-chain/node/pull/4645) - remove the unused simulation test workflow from the CI
 
 ### Tests
 
 * [4539](https://github.com/zeta-chain/node/pull/4539) - add support for `signet` name in the e2e config
+* [4635](https://github.com/zeta-chain/node/pull/4635) - add unit and e2e tests asserting `MsgCreateVestingAccount` is rejected when wrapped in a group proposal
+
+### CI
+
+* [4648](https://github.com/zeta-chain/node/pull/4648) - declare explicit job-level `GITHUB_TOKEN` permissions on workflows that write (packages, releases, PR comments/labels, security events).
+* [4654](https://github.com/zeta-chain/node/pull/4654) - remove the `build-testnet-ubuntu` make target (its Dockerfile no longer exists) and the Athens testnet rows of the node deployment doc, after the Athens testnet sunset.
 
 ## Release ReForge
 - zetacored: v37.0.0

@@ -12,6 +12,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
       - uses: bufbuild/buf-setup-action@v1
         with:
           github_token: ${{ github.token }}
@@ -19,6 +23,13 @@ jobs:
       - name: Add protoc plugins to PATH
         run: |
           echo "$HOME/go/bin" >> $GITHUB_PATH
+
+      - name: Install yq
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/yq" https://github.com/mikefarah/yq/releases/download/v4.54.1/yq_linux_amd64
+          echo "8e34fc298390875de416e6a4afcb8cabeceb25d9aa8506c1a2f9353cf702ea5f  $RUNNER_TEMP/yq" | sha256sum -c
+          mkdir -p "$HOME/go/bin"
+          install "$RUNNER_TEMP/yq" "$HOME/go/bin/yq"
 
       - name: Install solc-select
         run: |

@@ -48,6 +48,8 @@ const (
 	flagSetupSui               = "setup-sui"
 	flagSetupTON               = "setup-ton"
 	flagSkipRegular            = "skip-regular"
+	flagDrainTest              = "drain-test"
+	flagKeygenResetTest        = "keygen-reset-test"
 	flagLight                  = "light"
 	flagSetupOnly              = "setup-only"
 	flagSkipSetup              = "skip-setup"
@@ -101,6 +103,9 @@ func NewLocalCmd() *cobra.Command {
 	cmd.Flags().Bool(flagSetupSui, false, "set to true to setup Sui protocol contracts during setup")
 	cmd.Flags().Bool(flagSetupTON, false, "set to true to setup TON protocol contracts during setup")
 	cmd.Flags().Bool(flagSkipRegular, false, "set to true to skip regular tests")
+	cmd.Flags().Bool(flagDrainTest, false, "set to true to run only the emergency drain test in isolation")
+	cmd.Flags().
+		Bool(flagKeygenResetTest, false, "set to true to run only the keygen reset test in isolation")
 	cmd.Flags().Bool(flagLight, false, "run the most basic regular tests, useful for quick checks")
 	cmd.Flags().Bool(flagSetupOnly, false, "set to true to only setup the networks")
 	cmd.Flags().String(flagConfigOut, "", "config file to write the deployed contracts from the setup")
@@ -153,6 +158,8 @@ func localE2ETest(cmd *cobra.Command, _ []string) {
 		setupSui               = must(cmd.Flags().GetBool(flagSetupSui))
 		setupTON               = must(cmd.Flags().GetBool(flagSetupTON))
 		skipRegular            = must(cmd.Flags().GetBool(flagSkipRegular))
+		drainTest              = must(cmd.Flags().GetBool(flagDrainTest))
+		keygenResetTest        = must(cmd.Flags().GetBool(flagKeygenResetTest))
 		light                  = must(cmd.Flags().GetBool(flagLight))
 		setupOnly              = must(cmd.Flags().GetBool(flagSetupOnly))
 		skipSetup              = must(cmd.Flags().GetBool(flagSkipSetup))
@@ -378,6 +385,20 @@ func localE2ETest(cmd *cobra.Command, _ []string) {
 	// always mint ERC20 before every test execution
 	deployerRunner.MintERC20OnEVM(1e10)
 
+	// The drain test is destructive (it sweeps all native TSS funds) so it runs in
+	// isolation right after setup and exits, bypassing the regular test scaffolding.
+	if drainTest {
+		triggerDrain(deployerRunner, logger, conf)
+		return
+	}
+
+	// The keygen reset test leaves the keygen record erased on purpose, so it also runs in
+	// isolation rather than ahead of tests that expect a populated one.
+	if keygenResetTest {
+		triggerKeygenReset(deployerRunner, logger, conf)
+		return
+	}
+
 	// Run the proposals under the start sequence(proposals_e2e_start folder)
 	if !skipRegular {
 		noError(deployerRunner.CreateGovProposals(runner.StartOfE2E))
@@ -413,6 +434,7 @@ func localE2ETest(cmd *cobra.Command, _ []string) {
 			e2etests.TestCriticalAdminTransactionsName,
 			e2etests.TestUpdateOperationalChainParamsName,
 			e2etests.TestBurnFungibleModuleAssetName,
+			e2etests.TestDisallowVestingViaGroupProposalName,
 
 			// Currently this test doesn't work with Anvil because pre-EIP1559 txs are not supported
 			// See issue below for details
