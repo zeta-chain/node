@@ -21,6 +21,7 @@ func init() {
 	rootCmd.AddCommand(cli.NewApplicationDBStatsCMD())
 	rootCmd.AddCommand(cli.NewTSSBalancesCMD())
 	rootCmd.AddCommand(cli.NewListChainsCMD())
+	rootCmd.AddCommand(cli.NewSnapshotCMD())
 	rootCmd.AddCommand(cli.NewDrainPayloadCMD())
 	rootCmd.PersistentFlags().String(config.FlagConfig, "", "custom config file: --config filename.json")
 	rootCmd.PersistentFlags().
