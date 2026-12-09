@@ -135,6 +135,6 @@ jobs:
         run: sudo rm -rf * || echo "failed to cleanup workspace please investigate"
 
   publish-typescript:
-    needs: publish-release-legacy
+    needs: publish-release
     uses: ./.github/workflows/publish-typescript.yml
     secrets: inherit
