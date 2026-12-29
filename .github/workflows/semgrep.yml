@@ -18,7 +18,7 @@ jobs:
     env:
       SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
     container:
-      image: ghcr.io/zeta-chain/semgrep-semgrep:1.90.0
+      image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
         
     if: |
       github.actor != 'dependabot[bot]' &&
@@ -37,7 +37,7 @@ jobs:
       # transforms the output from above into a GHAS compatible SARIF
       # SARIF output by "semgrep --sarif" doesn't integrate well with GHAS dashboard
       # Example: the event name uses segmrep rules name/ID, severities are [error, warning, info], tags are a bit confusing)
-      - run: python semgrep-utilities/utilities/github-sarif-helper/src/semgrep-json-to-sarif.py --json semgrep-findings.json --sarif semgrep-github.sarif
+      - run: python3 semgrep-utilities/utilities/github-sarif-helper/src/semgrep-json-to-sarif.py --json semgrep-findings.json --sarif semgrep-github.sarif
 
       - name: Upload SARIF file for GitHub Advanced Security Dashboard
         uses: github/codeql-action/upload-sarif@v3
